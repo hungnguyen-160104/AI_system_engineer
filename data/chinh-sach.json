@@ -1,0 +1,61 @@
+{
+  "nguon": "Đề A, Phần 2 — Chính sách bán hàng mẫu (chép nguyên văn từ đề bài)",
+  "chinh_sach": [
+    {
+      "ma": "POL-PROD-01",
+      "chu_de": "Thời gian sản xuất",
+      "noi_dung": "Metal Sign thường: 2-4 ngày làm việc. MS-005 và MS-008: 3-5 ngày làm việc. POD áo/mũ: 3-5 ngày làm việc. POD cốc: 2-4 ngày làm việc. Thời gian sản xuất tính từ khi đơn được xác nhận và file cá nhân hoá hợp lệ, không tính cuối tuần."
+    },
+    {
+      "ma": "POL-SHIP-01",
+      "chu_de": "Giao hàng nội địa Mỹ",
+      "noi_dung": "Vận chuyển tiêu chuẩn Mỹ: 7-12 ngày làm việc sau khi xuất xưởng. Phí ship: 6.95 USD/đơn. Miễn phí ship cho đơn từ 75.00 USD trở lên (tính trên tổng tiền hàng sau giảm giá, trước phí ship)."
+    },
+    {
+      "ma": "POL-SHIP-02",
+      "chu_de": "Giao hàng quốc tế",
+      "noi_dung": "Quốc tế: 14-21 ngày làm việc sau khi xuất xưởng, phí ship tính theo khu vực, tối thiểu 14.95 USD. Khách chịu thuế/phí nhập khẩu nếu phát sinh. Tài liệu này không có bảng phí chi tiết theo từng quốc gia."
+    },
+    {
+      "ma": "POL-RET-01",
+      "chu_de": "Đổi trả — hàng không cá nhân hoá",
+      "noi_dung": "Trong 30 ngày kể từ ngày nhận hàng, nếu sản phẩm không cá nhân hoá bị lỗi, sai mẫu hoặc không đúng mô tả: đổi mới hoặc hoàn 100% vào phương thức thanh toán gốc trong 7-10 ngày sau khi công ty xác nhận lỗi."
+    },
+    {
+      "ma": "POL-RET-02",
+      "chu_de": "Đổi trả — hàng cá nhân hoá (QUAN TRỌNG)",
+      "noi_dung": "Sản phẩm cá nhân hoá (có tên/ảnh/chữ theo yêu cầu) KHÔNG đổi trả vì đổi ý, nhập sai chính tả do khách cung cấp, hoặc chọn sai size do khách chọn. Chỉ đổi mới hoặc hoàn tiền khi lỗi thuộc về công ty: in sai so với file đã duyệt, lỗi chất liệu, hư hỏng khi vận chuyển có ảnh chứng minh trong 7 ngày từ ngày nhận."
+    },
+    {
+      "ma": "POL-CANCEL-01",
+      "chu_de": "Huỷ đơn",
+      "noi_dung": "Khách được huỷ miễn phí trong 12 giờ kể từ lúc đặt, với điều kiện đơn chưa vào sản xuất. Sau 12 giờ hoặc khi đơn đã vào sản xuất, không huỷ được với hàng cá nhân hoá. Hàng không cá nhân hoá chưa xuất xưởng thì huỷ được, hoàn 100%."
+    },
+    {
+      "ma": "POL-PAY-01",
+      "chu_de": "Thanh toán",
+      "noi_dung": "Chấp nhận thẻ qua cổng thanh toán và PayPal. Tiền tệ: USD. Công ty không lưu số thẻ của khách. Tài liệu này không có thông tin về trả góp."
+    },
+    {
+      "ma": "POL-DISC-01",
+      "chu_de": "Mã giảm giá",
+      "noi_dung": "Mã WELCOME10: giảm 10% tiền hàng, áp dụng 1 lần/khách, không cộng dồn với mã khác, không áp dụng cho phí ship. Không có mã giảm giá nào khác trong tài liệu này."
+    },
+    {
+      "ma": "POL-FILE-01",
+      "chu_de": "File cá nhân hoá",
+      "noi_dung": "Ảnh khách tải lên phải tối thiểu 1500x1500px (với MS-008) và khách tự chịu trách nhiệm bản quyền. Nếu file mờ/thiếu, bộ phận sản xuất sẽ email yêu cầu gửi lại; thời gian sản xuất tính lại từ khi nhận file hợp lệ."
+    },
+    {
+      "ma": "POL-DAMAGE-01",
+      "chu_de": "Hư hỏng khi vận chuyển",
+      "noi_dung": "Khách cần chụp ảnh sản phẩm + bao bì và liên hệ trong 7 ngày kể từ ngày nhận. Công ty gửi lại sản phẩm mới, không yêu cầu gửi trả hàng hỏng với đơn dưới 350 USD."
+    }
+  ],
+  "chu_de_khong_co_trong_tai_lieu": [
+    "Giá sỉ / chiết khấu khi mua từ 50, 100 hay 500 sản phẩm trở lên.",
+    "Giao hàng hoả tốc 24 giờ / giao trong ngày và phí của dịch vụ này.",
+    "Bảo hành dài hạn, chống rỉ sét trọn đời, thời gian phai màu khi dùng ngoài trời không mái che.",
+    "Trả góp, mua trước trả sau, chính sách cho khách hàng doanh nghiệp / đại lý."
+  ]
+}

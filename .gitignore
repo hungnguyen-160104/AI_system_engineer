@@ -1,0 +1,20 @@
+# Bí mật & cấu hình cá nhân
+.env
+.streamlit/secrets.toml
+
+# Đề bài gốc của công ty — không đưa lên repo công khai
+*.docx
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Log hội thoại khi chạy thật (có thể chứa email khách)
+logs/
+
+# Công cụ cá nhân
+.claude/
+.vscode/
