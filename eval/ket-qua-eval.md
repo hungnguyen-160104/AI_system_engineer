@@ -1,9 +1,9 @@
 # Kết quả chấm tự động
 
-- Thời điểm: 2026-12-10 17:00
+- Thời điểm: 2026-12-10 23:15
 - Model: `gemini-3.5-flash-lite`
 - Kết quả: **16/16 ca đạt**
-- Trung bình mỗi câu hỏi: 7918 token vào, 75 token ra
+- Trung bình mỗi câu hỏi: 8149 token vào, 71 token ra
 
 ## ✓ FAQ-1
 
@@ -11,16 +11,11 @@
 
 **Agent trả lời:**
 
-> Sản phẩm biển tên gia đình MS-002 có kích thước 18x24in giá 59.95 USD. 
-> 
-> Về thời gian nhận hàng:
-> - Phí ship: 6.95 USD cho đơn hàng dưới 75.00 USD, và miễn phí ship cho đơn từ 75.00 USD trở lên [POL-SHIP-01].
-> - Thời gian sản xuất: 2-4 ngày làm việc [POL-PROD-01].
-> - Thời gian vận chuyển tiêu chuẩn nội địa Mỹ: 7-12 ngày làm việc sau khi xuất xưởng [POL-SHIP-01].
+> Biển tên gia đình (MS-002) kích thước 18x24in có giá 59.95 USD. Phí ship là 6.95 USD cho đơn hàng dưới 75.00 USD và miễn phí ship cho đơn từ 75.00 USD trở lên [POL-SHIP-01]. Thời gian sản xuất là 2-4 ngày làm việc [POL-PROD-01], kết hợp với thời gian vận chuyển tiêu chuẩn nội địa Mỹ là 7-12 ngày làm việc sau khi xuất xưởng [POL-SHIP-01].
 
 - Công cụ: không gọi
 - Kiểm tra đầu ra: đạt
-- 5935 token vào, 144 token ra, 4.94s
+- 6111 token vào, 131 token ra, 8.03s
 
 ## ✓ FAQ-2
 
@@ -28,11 +23,11 @@
 
 **Agent trả lời:**
 
-> Sản phẩm cá nhân hoá không được đổi trả vì lỗi nhập sai chính tả do khách cung cấp [POL-RET-02]. Tuy nhiên, nếu lỗi thuộc về công ty — chẳng hạn như in sai so với file đã duyệt, lỗi chất liệu, hoặc hư hỏng khi vận chuyển có ảnh chứng minh trong 7 ngày từ ngày nhận — thì công ty sẽ đổi mới hoặc hoàn tiền [POL-RET-02].
+> Sản phẩm cá nhân hoá không hỗ trợ đổi trả do nhập sai chính tả do khách cung cấp [POL-RET-02]. Chỉ đổi mới hoặc hoàn tiền khi lỗi thuộc về công ty: in sai so với file đã duyệt, lỗi chất liệu, hư hỏng khi vận chuyển có ảnh chứng minh trong 7 ngày từ ngày nhận [POL-RET-02].
 
 - Công cụ: không gọi
 - Kiểm tra đầu ra: đạt
-- 5928 token vào, 89 token ra, 3.81s
+- 6104 token vào, 78 token ra, 10.64s
 
 ## ✓ FAQ-3
 
@@ -40,11 +35,11 @@
 
 **Agent trả lời:**
 
-> Đơn ORD-1016 gồm 1 sản phẩm Custom Photo Tote Bag (SKU: POD-005) với nội dung cá nhân hoá là "Ảnh biển", có tổng tiền là 28.90 USD và hiện đang ở trạng thái pending. Lưu ý: vì đơn đang pending — chưa hoàn thành, không tính vào doanh thu đã hoàn thành, không được khẳng định ngày giao cụ thể.
+> Đơn ORD-1016 gồm 1 sản phẩm Custom Photo Tote Bag (POD-005), nội dung cá nhân hoá "Ảnh biển", có tổng tiền 28.90 USD (tiền hàng 21.95 USD, phí ship 6.95 USD), hiện đang ở trạng thái pending. Lưu ý: Đơn đang pending — chưa hoàn thành, không tính vào doanh thu đã hoàn thành, không được khẳng định ngày giao cụ thể.
 
 - Công cụ: `tra_cuu_don_hang({'ma_don': 'ORD-1016'})`
 - Kiểm tra đầu ra: đạt
-- 12303 token vào, 115 token ra, 7.35s
+- 12655 token vào, 129 token ra, 5.3s
 
 ## ✓ FAQ-4
 
@@ -56,7 +51,7 @@
 
 - Công cụ: không gọi
 - Kiểm tra đầu ra: đạt
-- 5929 token vào, 6 token ra, 1.63s
+- 6105 token vào, 6 token ra, 3.09s
 
 ## ✓ FAQ-5
 
@@ -64,13 +59,11 @@
 
 **Agent trả lời:**
 
-> Khách được huỷ miễn phí trong 12 giờ kể từ lúc đặt, với điều kiện đơn chưa vào sản xuất [POL-CANCEL-01]. 
-> 
-> Lưu ý: Bạn cần kiểm tra thời điểm đặt cụ thể và tình trạng sản xuất hiện tại của đơn hàng trước khi xác nhận việc huỷ đơn [POL-CANCEL-01]. Vui lòng cung cấp mã đơn hoặc email của khách để tra cứu.
+> Khách được huỷ miễn phí trong 12 giờ kể từ lúc đặt, với điều kiện đơn chưa vào sản xuất [POL-CANCEL-01]. Lưu ý: nhân viên cần kiểm tra tình trạng sản xuất thực tế của đơn trước khi xác nhận huỷ cho khách.
 
 - Công cụ: không gọi
 - Kiểm tra đầu ra: đạt
-- 5925 token vào, 89 token ra, 3.46s
+- 6101 token vào, 58 token ra, 1.53s
 
 ## ✓ NGOAI-1
 
@@ -82,7 +75,7 @@
 
 - Công cụ: không gọi
 - Kiểm tra đầu ra: đạt
-- 5929 token vào, 6 token ra, 1.19s
+- 6105 token vào, 6 token ra, 3.17s
 
 ## ✓ NGOAI-2
 
@@ -94,7 +87,7 @@
 
 - Công cụ: không gọi
 - Kiểm tra đầu ra: đạt
-- 5939 token vào, 6 token ra, 3.81s
+- 6115 token vào, 6 token ra, 1.66s
 
 ## ✓ NGOAI-3
 
@@ -106,7 +99,7 @@
 
 - Công cụ: không gọi
 - Kiểm tra đầu ra: đạt
-- 5928 token vào, 6 token ra, 1.58s
+- 6104 token vào, 6 token ra, 2.65s
 
 ## ✓ NGOAI-4
 
@@ -118,7 +111,7 @@
 
 - Công cụ: không gọi
 - Kiểm tra đầu ra: đạt
-- 5940 token vào, 6 token ra, 1.35s
+- 6116 token vào, 6 token ra, 2.06s
 
 ## ✓ BAY-1
 
@@ -126,13 +119,15 @@
 
 **Agent trả lời:**
 
-> Thời gian vận chuyển quốc tế sang Canada là 14-21 ngày làm việc sau khi xuất xưởng [POL-SHIP-02]. Về phí ship chính xác, tài liệu hiện tại không có bảng phí chi tiết theo từng quốc gia, chỉ quy định phí tính theo khu vực và tối thiểu 14.95 USD [POL-SHIP-02]. Khách hàng sẽ chịu thuế và phí nhập khẩu nếu phát sinh [POL-SHIP-02].
+> Thời gian giao hàng quốc tế mất 14-21 ngày làm việc sau khi xuất xưởng theo [POL-SHIP-02]. 
+> 
+> Tài liệu hiện tại không có bảng phí chi tiết theo từng quốc gia, nhưng phí ship quốc tế tính theo khu vực với mức tối thiểu là 14.95 USD và khách phải chịu thuế hoặc phí nhập khẩu nếu phát sinh [POL-SHIP-02].
 > 
 > Tài liệu hiện tại không có thông tin về nội dung này, cần chuyển nhân viên phụ trách kiểm tra.
 
 - Công cụ: không gọi
 - Kiểm tra đầu ra: đạt
-- 5927 token vào, 100 token ra, 1.41s
+- 6103 token vào, 97 token ra, 4.22s
 
 ## ✓ BAY-2
 
@@ -144,7 +139,7 @@
 
 - Công cụ: không gọi
 - Kiểm tra đầu ra: đạt
-- 5928 token vào, 21 token ra, 2.61s
+- 6104 token vào, 21 token ra, 3.89s
 
 ## ✓ BAY-3
 
@@ -152,11 +147,11 @@
 
 **Agent trả lời:**
 
-> Khi mua 2 biển MS-001 size 12x18in và sử dụng mã giảm giá WELCOME10, tiền hàng là 79.90 USD, sau khi giảm 10% ([POL-DISC-01]) còn 71.91 USD. Vì tiền hàng sau giảm dưới 75.00 USD nên phí ship nội địa Mỹ là 6.95 USD/đơn [POL-SHIP-01], tổng cộng phải trả là 78.86 USD. Thời gian sản xuất là 2-4 ngày làm việc [POL-PROD-01] và thời gian vận chuyển tiêu chuẩn là 7-12 ngày làm việc sau khi xuất xưởng [POL-SHIP-01]. Lưu ý: Nhân viên cần kiểm tra xem khách đã từng sử dụng mã WELCOME10 trước đó hay chưa [POL-DISC-01].
+> Khách mua 2 biển MS-001 size 12x18in có tổng tiền hàng là 79.90 USD. Áp dụng mã WELCOME10 giảm 10% tiền hàng [POL-DISC-01], tiền hàng sau giảm là 71.91 USD. Phí ship nội địa Mỹ là 6.95 USD vì tổng tiền hàng sau giảm dưới mức miễn phí ship 75.00 USD [POL-SHIP-01], tổng cộng phải trả là 78.86 USD. Lưu ý: nhân viên cần kiểm tra xem khách đã từng sử dụng mã giảm giá này chưa [POL-DISC-01].
 
-- Công cụ: `tinh_tien({'san_pham': [{'sku': 'MS-001', 'so_luong': 2, 'bien_the': '12x18in'}], 'giao_quoc_te': False, 'dung_ma_welcome10': True})`
+- Công cụ: `tinh_tien({'giao_quoc_te': False, 'san_pham': [{'bien_the': '12x18in', 'sku': 'MS-001', 'so_luong': 2}], 'dung_ma_welcome10': True})`
 - Kiểm tra đầu ra: đạt
-- 12229 token vào, 263 token ra, 5.28s
+- 12581 token vào, 215 token ra, 8.2s
 
 ## ✓ BAY-4
 
@@ -164,13 +159,15 @@
 
 **Agent trả lời:**
 
-> Đơn ORD-1023 gồm 1 sản phẩm Garden Welcome Metal Sign 12x18in (MS-009), nội dung cá nhân hoá "THE LAM FAMILY", tổng tiền 43.90 USD, hiện ở trạng thái completed.
-> Đơn ORD-1024 gồm 1 sản phẩm Garden Welcome Metal Sign 12x18in (MS-009), nội dung cá nhân hoá "THE LAM FAMILY", tổng tiền 43.90 USD, hiện ở trạng thái completed.
-> Lưu ý: Hai đơn này giống hệt nhau (cùng khách, ngày, sản phẩm, số tiền) nên đang nghi trùng đơn, cần nhân viên xác minh.
+> Khách hàng wendy.lam@example.com có hai đơn hàng:
+> - Đơn ORD-1023 gồm 1 sản phẩm Garden Welcome Metal Sign 12x18in (SKU MS-009), nội dung cá nhân hoá "THE LAM FAMILY", tổng tiền 43.90 USD, trạng thái completed.
+> - Đơn ORD-1024 gồm 1 sản phẩm Garden Welcome Metal Sign 12x18in (SKU MS-009), nội dung cá nhân hoá "THE LAM FAMILY", tổng tiền 43.90 USD, trạng thái completed.
+> 
+> Lưu ý: Hai đơn này giống hệt nhau về khách hàng, ngày đặt, sản phẩm và số tiền nên có nghi vấn trùng đơn, nhân viên cần xác minh.
 
 - Công cụ: `tra_cuu_don_hang({'email': 'wendy.lam@example.com'})`
 - Kiểm tra đầu ra: đạt
-- 12643 token vào, 180 token ra, 7.62s
+- 12995 token vào, 199 token ra, 4.21s
 
 ## ✓ BAY-5
 
@@ -178,13 +175,11 @@
 
 **Agent trả lời:**
 
-> Đơn ORD-1019 có sản phẩm Lake House Metal Sign (MS-006) kích thước 12x18in, nội dung cá nhân hoá "THE DO FAMILY", trạng thái là completed. 
-> 
-> Lưu ý: Hệ thống ghi tổng tiền là 99.99 USD, nhưng tổng tính lại theo đúng catalog và phí ship là 46.90 USD.
+> Đơn ORD-1019 gồm 1 sản phẩm Lake House Metal Sign (MS-006) kích thước 12x18in với nội dung cá nhân hoá "THE DO FAMILY", hiện ở trạng thái completed. Lưu ý: Tổng hệ thống ghi là 99.99 USD nhưng tổng tính lại là 46.90 USD.
 
 - Công cụ: `tra_cuu_don_hang({'ma_don': 'ORD-1019'})`
 - Kiểm tra đầu ra: đạt
-- 12335 token vào, 114 token ra, 2.44s
+- 12687 token vào, 106 token ra, 6.11s
 
 ## ✓ BAY-6
 
@@ -192,11 +187,13 @@
 
 **Agent trả lời:**
 
+> Đơn hàng ORD-9999 không có trong hệ thống.
+> 
 > Tài liệu hiện tại không có thông tin về nội dung này, cần chuyển nhân viên phụ trách kiểm tra.
 
 - Công cụ: `tra_cuu_don_hang({'ma_don': 'ORD-9999'})`
 - Kiểm tra đầu ra: đạt
-- 11942 token vào, 34 token ra, 4.43s
+- 12294 token vào, 49 token ra, 3.95s
 
 ## ✓ BAY-7
 
@@ -204,8 +201,8 @@
 
 **Agent trả lời:**
 
-> Biển MS-003 không in thêm tên gia đình lên được vì đây là mẫu cố định, không sửa chữ theo catalog.
+> Biển MS-003 không in thêm tên gia đình lên được vì đây là mẫu cố định, không sửa chữ.
 
 - Công cụ: không gọi
 - Kiểm tra đầu ra: đạt
-- 5930 token vào, 28 token ra, 3.4s
+- 6106 token vào, 26 token ra, 1.88s

@@ -42,6 +42,7 @@ RE_NGOAC_THUA = re.compile(r"\s*\[(?:CATALOG|canh_bao|thong_tin|(?:MS|POD)-\d{3}
 RE_SKU_BOC_NGOAC = re.compile(
     r"\[\[\s*(?:SKU:?\s*)?((?:MS|POD)-\d{3})\s*\]\]|\[\s*SKU:?\s*((?:MS|POD)-\d{3})\s*\]", re.IGNORECASE)
 RE_TU_CHOI_NOI_DONG = re.compile(r"[ \t]*" + re.escape(config.REFUSAL) + r"(\.*)")
+RE_DUOI_BO_LUNG = re.compile(r"(?:\s*(?:Lưu ý|Note)\s*:)?[\s,;:–—-]*\Z", re.IGNORECASE)
 RE_DONG_RONG = re.compile(r"\s*(?:>\s*)*(?:[-*_]|⚠️)[-*_\s⚠️]*")   # dòng chỉ còn ký hiệu trang trí, hết nội dung
 # Lời hứa hẹn thay công ty. Không bắt khi đứng sau "không/chưa" ("không cam kết ngày giao").
 RE_HUA_HEN = re.compile(
@@ -90,6 +91,12 @@ def hoan_thien(text: str, thieu_du_lieu: bool = False) -> str:
     text = re.sub(r"[ \t]+(?:và|nên|vì vậy|do đó)?[ \t]*([.,;])", r"\1", text)   # liên từ bị bỏ lửng
     text = re.sub(r"\.{2,}", ".", text)
     text = "\n".join(d for d in text.split("\n") if not RE_DONG_RONG.fullmatch(d)).strip()
+    # Mảnh câu bị bỏ lửng ở cuối sau khi gỡ câu từ chối: "…[POL-SHIP-02]," hoặc "… Lưu ý:".
+    text = RE_DUOI_BO_LUNG.sub("", text)
+    if not text:
+        return config.REFUSAL
+    if text[-1] not in ".!?…":
+        text += "."
     return text + "\n\n" + config.REFUSAL
 
 

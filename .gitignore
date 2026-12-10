@@ -18,3 +18,6 @@ logs/
 # Công cụ cá nhân
 .claude/
 .vscode/
+
+# Video, ảnh chụp demo (file nặng, nộp riêng)
+image_video/

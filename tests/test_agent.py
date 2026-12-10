@@ -210,6 +210,16 @@ def test_cau_tu_choi_chen_giua_cau_duoc_don_ve_mot_dong_rieng():
     assert ".." not in kq and "****" not in kq                               # không để lại dấu câu/ký hiệu thừa
 
 
+def test_manh_cau_bo_lung_truoc_cau_tu_choi_duoc_don():
+    from agent.guardrails import hoan_thien
+    dau = "Phí ship quốc tế tối thiểu 14.95 USD [POL-SHIP-02]"
+    for duoi in (f", {config.REFUSAL_MARKER}", f". Lưu ý: {config.REFUSAL_MARKER}", f".\n\nLưu ý:\n{config.REFUSAL_MARKER}"):
+        kq = hoan_thien(dau + duoi)
+        assert kq == dau + ".\n\n" + config.REFUSAL, kq
+        assert hoan_thien(kq) == kq
+    assert hoan_thien(f"Lưu ý: {config.REFUSAL_MARKER}") == config.REFUSAL
+
+
 def test_bat_loi_hua_hen_thay_cong_ty(g):
     def co_hua(tl):
         return "HUA_HEN_THAY_CONG_TY" in loai(g.kiem_tra(tl, "?", set()))

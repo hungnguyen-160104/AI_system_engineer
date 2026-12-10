@@ -10,7 +10,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Cần Python 3.10+ và một Gemini API key (gói miễn phí là đủ): dán vào ô ở thanh bên, hoặc chép `.env.example` thành `.env` rồi điền. Lệnh khác: `python cli.py` (chat trong terminal), `python -m pytest` (52 kiểm thử, không cần key), `python eval/run_eval.py` (chấm với model thật). Máy có Node gọi tắt được bằng `npm run dev | cli | eval | test`. Chia sẻ link tạm: `cloudflared tunnel --url http://localhost:8501`.
+Cần Python 3.10+ và một Gemini API key (gói miễn phí là đủ): dán vào ô ở thanh bên, hoặc chép `.env.example` thành `.env` rồi điền. Lệnh khác: `python cli.py` (chat trong terminal), `python -m pytest` (53 kiểm thử, không cần key), `python eval/run_eval.py` (chấm với model thật). Máy có Node gọi tắt được bằng `npm run dev | cli | eval | test`. Chia sẻ link tạm: `cloudflared tunnel --url http://localhost:8501`.
 
 ## Kiến trúc
 
