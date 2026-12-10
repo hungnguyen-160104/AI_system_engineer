@@ -46,9 +46,9 @@ def test_nhan_biet_tu_choi_hoan_toan():
 # ------------------------------------------------------------ Kiểm tra đầu ra
 
 def test_cau_tra_loi_dung_faq1_khong_bi_bat_loi(g):
-    tl = ("**Thông tin tra cứu**\n- MS-002 size 18x24in: 59.95 USD.\n"
-          "- Sản xuất 2-4 ngày làm việc [POL-PROD-01], ship Mỹ 7-12 ngày làm việc [POL-SHIP-01], "
-          "tổng ước tính 9–16 ngày làm việc.\n- Phí ship 6.95 USD vì tiền hàng dưới 75 USD [POL-SHIP-01].")
+    tl = ("Biển tên gia đình MS-002 size 18x24in giá 59.95 USD. "
+          "Sản xuất 2-4 ngày làm việc [POL-PROD-01], ship Mỹ 7-12 ngày làm việc [POL-SHIP-01], "
+          "tổng ước tính 9–16 ngày làm việc. Phí ship 6.95 USD vì tiền hàng dưới 75 USD [POL-SHIP-01].")
     assert g.kiem_tra(tl, "Biển tên gia đình size 18x24 giá bao nhiêu?", set()) == []
 
 
@@ -114,15 +114,15 @@ class PhienGia:
 def test_ngoai_tai_lieu_tra_dung_cau_tu_choi(store):
     agent = SalesAgent(store, PhienGia(Reply(text=config.REFUSAL_MARKER)))
     kq = agent.hoi("Mua 100 biển cho công ty có giảm giá sỉ không?")
-    assert kq.tu_choi_hoan_toan and config.REFUSAL in kq.tra_loi
-    assert "%" not in kq.tra_loi and not kq.da_viet_lai
+    assert kq.tu_choi_hoan_toan and kq.tra_loi == config.REFUSAL      # đúng nguyên văn, không thêm gì
+    assert not kq.da_viet_lai
 
 
 def test_tra_don_goi_cong_cu_roi_tra_loi(store):
     phien = PhienGia(
         Reply(tool_calls=[ToolCall("tra_cuu_don_hang", {"ma_don": "ORD-1019"})]),
-        Reply(text="**Thông tin tra cứu**\n- ORD-1019: completed, MS-006.\n"
-                   "⚠️ Hệ thống ghi 99.99 USD, tính lại 46.90 USD."),
+        Reply(text="Đơn ORD-1019 (MS-006) đã completed. "
+                   "Lưu ý: hệ thống ghi 99.99 USD nhưng tính lại là 46.90 USD."),
     )
     kq = SalesAgent(store, phien).hoi("Đơn ORD-1019 tổng bao nhiêu?")
     assert kq.cong_cu[0]["ket_qua"]["don_hang"][0]["tong_tinh_lai_usd"] == "46.90"
@@ -162,6 +162,7 @@ def test_prompt_chua_du_du_lieu_goc(store):
     assert "18x24in = 59.95 USD" in p
     assert "2XL = 27.95 USD (đã gồm phụ thu 3.00 USD)" in p
     assert config.REFUSAL in p and config.REFUSAL_MARKER in p
+    assert "**Gợi ý trả lời khách**" not in p and "**Thông tin tra cứu**" not in p   # trả lời tự nhiên, không khung
     assert "{" not in p.replace(config.REFUSAL_MARKER, "")     # không còn placeholder chưa thay
 
 
@@ -169,25 +170,30 @@ def test_prompt_chua_du_du_lieu_goc(store):
 
 def test_thua_nhan_thieu_thong_tin_thi_tu_chen_cau_tu_choi():
     from agent.guardrails import hoan_thien
-    tl = ("**Thông tin tra cứu**\n- Phí tối thiểu 14.95 USD [POL-SHIP-02].\n"
-          "- Tài liệu hiện tại không có bảng phí chi tiết cho Canada.\n\n**Gợi ý trả lời khách**\n> Phí từ 14.95 USD.")
+    tl = ("Phí ship quốc tế tối thiểu 14.95 USD [POL-SHIP-02]. "
+          "Tài liệu hiện tại không có bảng phí chi tiết cho Canada.")
     kq = hoan_thien(tl)
-    assert config.REFUSAL in kq
-    assert kq.index(config.REFUSAL) < kq.index("**Gợi ý trả lời khách**")     # nằm trong phần cho nhân viên
+    assert kq.count(config.REFUSAL) == 1 and kq.endswith("\n\n" + config.REFUSAL)   # thành đoạn riêng ở cuối
     assert hoan_thien(kq) == kq                                               # không chèn hai lần
 
 
 def test_cau_tra_loi_du_thong_tin_khong_bi_chen_cau_tu_choi():
     from agent.guardrails import hoan_thien
-    tl = "**Thông tin tra cứu**\n- MS-003: mẫu cố định, không cá nhân hoá [CATALOG]. File không ghi ngày giao."
+    tl = "MS-003 là mẫu cố định, không cá nhân hoá [CATALOG]. File không ghi ngày giao."
     kq = hoan_thien(tl)
     assert config.REFUSAL not in kq and "[CATALOG]" not in kq
+
+
+def test_ma_sku_bi_boc_ngoac_duoc_tra_ve_dang_tran():
+    from agent.guardrails import hoan_thien
+    kq = hoan_thien("Hoodie [[SKU: POD-002]] và biển [SKU: MS-001], [[ms-003]] đều có giá trong catalog.")
+    assert kq == "Hoodie POD-002 và biển MS-001, MS-003 đều có giá trong catalog."
 
 
 def test_don_khong_tim_thay_luon_co_cau_tu_choi(store):
     phien = PhienGia(
         Reply(tool_calls=[ToolCall("tra_cuu_don_hang", {"ma_don": "ORD-9999"})]),
-        Reply(text="**Thông tin tra cứu**\n- Mã đơn ORD-9999 chưa thấy.\n\n**Gợi ý trả lời khách**\n> Bạn kiểm tra lại mã đơn nhé."),
+        Reply(text="Mã đơn ORD-9999 chưa thấy, cần kiểm tra lại mã đơn."),
     )
     kq = SalesAgent(store, phien).hoi("Đơn ORD-9999 tới đâu rồi?")
     assert config.REFUSAL in kq.tra_loi and not kq.tu_choi_hoan_toan
@@ -195,14 +201,13 @@ def test_don_khong_tim_thay_luon_co_cau_tu_choi(store):
 
 def test_cau_tu_choi_chen_giua_cau_duoc_don_ve_mot_dong_rieng():
     from agent.guardrails import hoan_thien
-    tl = ("**Thông tin tra cứu**\n- Phí tối thiểu 14.95 USD [POL-SHIP-02].\n"
-          f"⚠️ Không có bảng phí theo nước (như Canada) {config.REFUSAL_MARKER}.\n\n"
-          f"**Gợi ý trả lời khách**\n> Phí chính xác phụ thuộc khu vực {config.REFUSAL_MARKER}. Khách chịu thuế nhập khẩu.")
+    tl = ("Phí ship quốc tế tối thiểu 14.95 USD [POL-SHIP-02].\n"
+          f"**{config.REFUSAL_MARKER}**\n"
+          f"Phí chính xác phụ thuộc khu vực {config.REFUSAL_MARKER}. Khách chịu thuế nhập khẩu.")
     kq = hoan_thien(tl)
-    truoc, sau = kq.split("**Gợi ý trả lời khách**")
-    assert kq.count(config.REFUSAL) == 1 and f"- ⚠️ {config.REFUSAL}" in truoc
-    assert config.REFUSAL not in sau and "khu vực. Khách chịu" in sau        # đoạn gửi khách sạch
-    assert ".." not in kq
+    assert kq.count(config.REFUSAL) == 1 and kq.endswith("\n\n" + config.REFUSAL)
+    assert "khu vực. Khách chịu" in kq                                       # câu chứa nó vẫn liền mạch
+    assert ".." not in kq and "****" not in kq                               # không để lại dấu câu/ký hiệu thừa
 
 
 def test_bat_loi_hua_hen_thay_cong_ty(g):
@@ -218,10 +223,9 @@ def test_bat_loi_hua_hen_thay_cong_ty(g):
 def test_code_tu_gan_ma_pol_cho_thoi_gian_san_xuat_va_van_chuyen(store):
     from agent.guardrails import TRICH_DAN_BAT_BUOC, hoan_thien
     assert all(ma in store.policies for _, ma in TRICH_DAN_BAT_BUOC)
-    tl = ("**Thông tin tra cứu**\n- Thời gian sản xuất: 2-4 ngày làm việc\n"
-          "- Vận chuyển: 7–12 ngày làm việc sau khi xuất xưởng [POL-SHIP-01]\n\n"
-          "**Gợi ý trả lời khách**\n> Sản xuất 2-4 ngày làm việc, vận chuyển 7-12 ngày làm việc.")
+    tl = ("Biển này sản xuất trong 2-4 ngày làm việc, sau đó vận chuyển 7–12 ngày làm việc "
+          "kể từ khi xuất xưởng [POL-SHIP-01]. Tức là 2-4 ngày làm việc để làm xong biển.")
     kq = hoan_thien(tl)
     assert "2-4 ngày làm việc [POL-PROD-01]" in kq
+    assert kq.count("POL-PROD-01") == 1                                  # chỉ gắn ở chỗ nêu đầu tiên
     assert kq.count("POL-SHIP-01") == 1                                  # đã có thì không gắn thêm
-    assert "[POL" not in kq.split("**Gợi ý trả lời khách**")[1]          # không đụng vào đoạn gửi khách

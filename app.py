@@ -4,7 +4,7 @@ from __future__ import annotations
 import streamlit as st
 
 from agent import config
-from agent.core import KetQua, SalesAgent, ghi_log
+from agent.core import SalesAgent, ghi_log
 from agent.data import DataStore
 from agent.llm import LLMError
 
@@ -43,21 +43,6 @@ with st.sidebar:
 
 
 # ------------------------------------------------------------------ Hỏi trợ lý
-def hien_chi_tiet(kq: KetQua) -> None:
-    with st.expander(f"Chi tiết tra cứu · {len(kq.cong_cu)} lần gọi công cụ · {kq.thoi_gian_giay}s"):
-        if kq.vi_pham_con_lai:
-            st.warning("Kiểm tra đầu ra: còn điểm chưa xác minh (đã ghi trong câu trả lời).")
-        elif kq.da_viet_lai:
-            st.info("Kiểm tra đầu ra: bản đầu chưa đạt (" + "; ".join(v.chi_tiet for v in kq.vi_pham_lan_dau)
-                    + ") → đã tự viết lại và đạt.")
-        else:
-            st.success("Kiểm tra đầu ra: đạt — mọi mã và con số đều truy được về dữ liệu.")
-        for c in kq.cong_cu:
-            st.markdown(f"**Công cụ `{c['ten']}`** — tham số: `{c['tham_so']}`")
-            st.json(c["ket_qua"], expanded=False)
-        st.caption(f"Model {kq.model} · {kq.tokens_vao:,} token vào · {kq.tokens_ra:,} token ra")
-
-
 def trang_hoi_tro_ly() -> None:
     st.header("Hỏi trợ lý")
     st.caption("Dán câu hỏi của khách hoặc hỏi trực tiếp. Trợ lý chỉ trả lời từ catalog, chính sách và file đơn hàng.")
@@ -66,8 +51,6 @@ def trang_hoi_tro_ly() -> None:
     for m in tin_nhan:
         with st.chat_message(m["vai"]):
             st.markdown(md(m["noi_dung"]))
-            if m.get("kq"):
-                hien_chi_tiet(m["kq"])
 
     cau_hoi = st.chat_input("Nhập câu hỏi…")
     if not cau_hoi:
@@ -93,8 +76,7 @@ def trang_hoi_tro_ly() -> None:
             return
         ghi_log(kq, nguon="web")
         st.markdown(md(kq.tra_loi))
-        hien_chi_tiet(kq)
-        tin_nhan.append({"vai": "assistant", "noi_dung": kq.tra_loi, "kq": kq})
+        tin_nhan.append({"vai": "assistant", "noi_dung": kq.tra_loi})
 
 
 trang_hoi_tro_ly()

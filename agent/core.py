@@ -16,11 +16,6 @@ from .llm import Reply, ToolCall
 from .prompts import build_system_prompt
 from .tools import TOOL_DECLARATIONS, goi_cong_cu
 
-# Câu gợi ý gửi khách khi tài liệu không có thông tin: cố định, không hứa hẹn gì.
-GOI_Y_KHI_TU_CHOI = (
-    "Dạ, nội dung này hiện em chưa có thông tin chính xác trong tài liệu. "
-    "Em xin phép chuyển nhân viên phụ trách kiểm tra lại giúp anh/chị ạ."
-)
 LOI_KHONG_TAO_DUOC = "Không tạo được câu trả lời cho câu hỏi này. Vui lòng hỏi lại hoặc diễn đạt cụ thể hơn."
 
 
@@ -89,7 +84,7 @@ class SalesAgent:
             kq.tra_loi = LOI_KHONG_TAO_DUOC
         elif la_tu_choi_hoan_toan(tra_loi):
             kq.tu_choi_hoan_toan = True
-            kq.tra_loi = f"**{config.REFUSAL}**\n\n**Gợi ý trả lời khách**\n> {GOI_Y_KHI_TU_CHOI}"
+            kq.tra_loi = config.REFUSAL
         else:
             kq.tra_loi = tra_loi + (canh_bao_cho_nhan_vien(vi_pham) if vi_pham else "")
 

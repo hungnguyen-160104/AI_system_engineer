@@ -1,6 +1,6 @@
 # Trợ lý bán hàng nội bộ — Metal Sign & POD (Đề A)
 
-Agent giúp nhân viên bán hàng tra cứu sản phẩm, chính sách, đơn hàng và soạn sẵn câu trả lời gửi khách. Chỉ trả lời từ catalog, chính sách và file đơn hàng được cấp; ngoài tài liệu thì trả đúng câu từ chối quy định.
+Agent giúp nhân viên bán hàng tra cứu sản phẩm, chính sách, đơn hàng; trả lời bằng câu văn tự nhiên như một chatbot để nhân viên dùng ngay khi trả lời khách. Chỉ trả lời từ catalog, chính sách và file đơn hàng được cấp; ngoài tài liệu thì trả đúng câu từ chối quy định.
 
 ## Chạy trong 3 lệnh
 
@@ -10,7 +10,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Cần Python 3.10+ và một Gemini API key (gói miễn phí là đủ): dán vào ô ở thanh bên, hoặc chép `.env.example` thành `.env` rồi điền. Lệnh khác: `python cli.py` (chat trong terminal), `python -m pytest` (51 kiểm thử, không cần key), `python eval/run_eval.py` (chấm với model thật). Máy có Node gọi tắt được bằng `npm run dev | cli | eval | test`. Chia sẻ link tạm: `cloudflared tunnel --url http://localhost:8501`.
+Cần Python 3.10+ và một Gemini API key (gói miễn phí là đủ): dán vào ô ở thanh bên, hoặc chép `.env.example` thành `.env` rồi điền. Lệnh khác: `python cli.py` (chat trong terminal), `python -m pytest` (52 kiểm thử, không cần key), `python eval/run_eval.py` (chấm với model thật). Máy có Node gọi tắt được bằng `npm run dev | cli | eval | test`. Chia sẻ link tạm: `cloudflared tunnel --url http://localhost:8501`.
 
 ## Kiến trúc
 
@@ -34,11 +34,11 @@ Câu hỏi ─► Gemini (prompt = quy tắc + catalog + chính sách nguyên v�
 
 ## Chi phí vận hành ước tính mỗi tháng
 
-Đo thật: trung bình 8.000 token vào + 220 token ra mỗi câu hỏi. Với 5 nhân viên × 80 câu/ngày × 26 ngày ≈ 10.400 câu/tháng, theo giá niêm yết của Google ngày 10/12/2026:
+Đo thật: trung bình khoảng 8.000 token vào + 80 token ra mỗi câu hỏi. Với 5 nhân viên × 80 câu/ngày × 26 ngày ≈ 10.400 câu/tháng, theo giá niêm yết của Google ngày 10/12/2026:
 
 | Model | Giá vào / ra (USD mỗi 1 triệu token) | Mỗi tháng |
 |---|---|---|
-| `gemini-3.5-flash-lite` (mặc định) | 0,30 / 2,50 | ≈ 31 USD |
+| `gemini-3.5-flash-lite` (mặc định) | 0,30 / 2,50 | ≈ 27 USD |
 | `gemini-3.8-flash` (chưa đo đủ, ước tính) | 0,75 / 3,75; từ 01/01/2027 là 1,50 / 7,50 | ≈ 90 USD, sau đó ≈ 185 USD |
 
 Demo chạy trong gói miễn phí. Hosting: Streamlit Community Cloud miễn phí hoặc VPS nhỏ 5–10 USD/tháng.
@@ -46,7 +46,7 @@ Demo chạy trong gói miễn phí. Hosting: Streamlit Community Cloud miễn ph
 ## Giới hạn còn tồn tại
 
 - File đơn không có giờ đặt và trạng thái sản xuất, nên agent không tự xác nhận được huỷ đơn hay ngày giao — chỉ nêu điều kiện và nhắc nhân viên kiểm tra.
-- Model bản lite trả lời không ổn định giữa các lần hỏi; phần bắt buộc (câu từ chối, mã POL, con số) đã được code bảo đảm, nhưng câu chữ gợi ý gửi khách vẫn cần nhân viên đọc lại. Gói miễn phí của `gemini-3.8-flash` chỉ có 20 lượt gọi/ngày nên chưa dùng làm mặc định.
+- Model bản lite trả lời không ổn định giữa các lần hỏi; phần bắt buộc (câu từ chối, mã POL, con số) đã được code bảo đảm, nhưng câu chữ vẫn cần nhân viên đọc lại trước khi gửi khách; câu hỏi tiếng Anh đôi khi vẫn được trả lời bằng tiếng Việt. Gói miễn phí của `gemini-3.8-flash` chỉ có 20 lượt gọi/ngày nên chưa dùng làm mặc định.
 - Lớp soát đầu ra dựa trên mẫu văn bản: bắt được số và mã lạ, chưa bắt được lỗi ngữ nghĩa (giá đúng nhưng gán nhầm SKU).
 - Đưa cả catalog vào prompt chỉ hợp với vài trăm SKU. Chưa có đăng nhập, phân quyền dù dữ liệu có email khách.
 - Đề ghi 3 file đính kèm nhưng chỉ nhận được 2 file CSV; file chính sách được dựng lại từ nội dung đề.
