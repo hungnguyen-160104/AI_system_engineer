@@ -1,0 +1,13 @@
+{
+  "name": "ai-system-engineer-de-a",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Trợ lý bán hàng nội bộ — Metal Sign & POD (Đề A). Dự án Python; file này chỉ để gọi nhanh bằng npm.",
+  "scripts": {
+    "dev": "python -m streamlit run app.py",
+    "cli": "python cli.py",
+    "eval": "python eval/run_eval.py",
+    "test": "python -m pytest",
+    "setup": "python -m pip install -r requirements.txt"
+  }
+}

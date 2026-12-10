@@ -1,6 +1,6 @@
 # Trợ lý bán hàng nội bộ — Metal Sign & POD (Đề A)
 
-Agent giúp nhân viên bán hàng tra cứu sản phẩm, chính sách, đơn hàng và soạn sẵn câu trả lời gửi khách. Agent chỉ trả lời từ catalog, chính sách và file đơn hàng được cấp; ngoài tài liệu thì trả đúng câu từ chối quy định.
+Agent giúp nhân viên bán hàng tra cứu sản phẩm, chính sách, đơn hàng và soạn sẵn câu trả lời gửi khách. Chỉ trả lời từ catalog, chính sách và file đơn hàng được cấp; ngoài tài liệu thì trả đúng câu từ chối quy định.
 
 ## Chạy trong 3 lệnh
 
@@ -10,54 +10,47 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Cần Python 3.10+ và một Gemini API key (gói miễn phí là đủ): dán vào ô ở thanh bên, hoặc chép `.env.example` thành `.env` rồi điền. Chạy trong terminal: `python cli.py`. Kiểm thử không cần key: `python -m pytest`.
+Cần Python 3.10+ và một Gemini API key (gói miễn phí là đủ): dán vào ô ở thanh bên, hoặc chép `.env.example` thành `.env` rồi điền. Lệnh khác: `python cli.py` (chat trong terminal), `python -m pytest` (51 kiểm thử, không cần key), `python eval/run_eval.py` (chấm với model thật). Máy có Node gọi tắt được bằng `npm run dev | cli | eval | test`. Chia sẻ link tạm: `cloudflared tunnel --url http://localhost:8501`.
 
 ## Kiến trúc
 
 ```
-Câu hỏi ─► Gemini (system prompt = 10 quy tắc + catalog + chính sách nguyên văn)
-              │  gọi công cụ khi cần            ▲ kết quả
-              ▼                                 │
-        tra_cuu_don_hang · tinh_tien  (code thuần, số liệu chính xác tuyệt đối)
-              │
-              ▼
-        Kiểm tra đầu ra bằng code ─► đạt: trả lời │ chưa đạt: viết lại 1 lần │ vẫn sai: gắn cảnh báo
+Câu hỏi ─► Gemini (prompt = quy tắc + catalog + chính sách nguyên văn) ◄─► công cụ: tra_cuu_don_hang, tinh_tien
+        ─► code soát đầu ra ─► đạt: trả lời │ chưa đạt: viết lại 1 lần │ vẫn sai: gắn cảnh báo cho nhân viên
 ```
 
-- **Không dùng RAG/vector DB.** Dữ liệu chỉ có 22 SKU và 10 chính sách (~5 nghìn token) nên đưa nguyên văn vào ngữ cảnh: không có lỗi truy hồi, và model tự khớp được "biển tên gia đình" với *Personalized Family Name Metal Sign*.
-- **Số liệu do code tính, không do model.** Tra đơn và tính tiền (giá theo size, WELCOME10, miễn ship từ 75 USD tính sau giảm giá) là hàm tất định, dùng `Decimal`.
-- **Chống bịa ba lớp** ([agent/guardrails.py](agent/guardrails.py)): (1) quy tắc trong prompt; (2) câu từ chối là hằng số — model chỉ viết ký hiệu, code thay bằng đúng nguyên văn; (3) sau khi model trả lời, code soát mọi mã POL, SKU, mã đơn, số tiền, tỉ lệ %, khoảng ngày — cái nào không truy được về dữ liệu gốc hay kết quả công cụ thì bắt viết lại.
-
-**Công cụ:** Python, Gemini `gemini-3.8-flash` qua SDK `google-genai` (dự phòng `gemini-3.5-flash-lite`, đổi bằng biến `GEMINI_MODEL`), Streamlit, pytest.
+- **Không dùng RAG.** Dữ liệu chỉ 22 SKU + 10 chính sách (~5 nghìn token) nên đưa nguyên văn vào ngữ cảnh: không có lỗi truy hồi, model tự khớp "biển tên gia đình" với *Personalized Family Name Metal Sign*.
+- **Số liệu do code tính.** Tra đơn và tính tiền (giá theo size, WELCOME10, miễn ship từ 75 USD sau giảm giá) là hàm tất định dùng `Decimal`.
+- **Chống bịa bằng code** ([agent/guardrails.py](agent/guardrails.py)): câu từ chối là hằng số, code tự chèn đúng nguyên văn; mọi mã POL, SKU, mã đơn, số tiền, tỉ lệ %, khoảng ngày phải truy được về dữ liệu gốc hoặc kết quả công cụ; bắt cả lời hứa hẹn thay công ty.
+- **Công cụ:** Python, Gemini `gemini-3.5-flash-lite` qua SDK `google-genai` (đổi bằng biến `GEMINI_MODEL`), Streamlit, pytest.
 
 ## Nạp dữ liệu
 
-[agent/data.py](agent/data.py) đọc 2 file CSV và [data/chinh-sach.json](data/chinh-sach.json) (10 chính sách chép nguyên văn từ đề) mỗi lần khởi động; thay file là có dữ liệu mới, không cần bước index. Đơn hàng được **chuẩn hoá và gắn cờ, không xoá, không sửa im lặng**. Cả 6 vấn đề dữ liệu của đề đều được phát hiện bằng quy tắc chung (không viết cứng mã đơn): ngày sai định dạng + thiếu email (ORD-1009), kênh `facebook`/`FB` (ORD-1004, 1010), sai tổng tiền (ORD-1019), nghi trùng đơn (ORD-1023/1024), miễn ship dưới ngưỡng (ORD-1021), đơn pending không tính doanh thu (ORD-1016). Chi tiết: [reports/bao-cao-du-lieu.md](reports/bao-cao-du-lieu.md).
+[agent/data.py](agent/data.py) đọc 2 file CSV và [data/chinh-sach.json](data/chinh-sach.json) (chính sách chép nguyên văn từ đề) mỗi lần khởi động; thay file là có dữ liệu mới. Đơn hàng được **chuẩn hoá và gắn cờ, không xoá**: cả 6 vấn đề dữ liệu của đề đều được phát hiện bằng quy tắc chung, không viết cứng mã đơn — xem [reports/bao-cao-du-lieu.md](reports/bao-cao-du-lieu.md).
 
 ## Minh chứng
 
-- `python eval/run_eval.py` chạy FAQ-1 đến FAQ-5, 4 câu ngoài tài liệu và 7 câu bẫy, tự chấm theo các ý bắt buộc của đề và ghi toàn bộ hỏi–đáp ra [eval/ket-qua-eval.md](eval/ket-qua-eval.md).
-- 45 kiểm thử tự động cho dữ liệu, công cụ, lớp kiểm tra đầu ra và vòng điều khiển agent (dùng LLM giả lập).
+[eval/ket-qua-eval.md](eval/ket-qua-eval.md) là log chạy với model thật: **16/16 ca đạt**, gồm FAQ-1 đến FAQ-5, 4 câu ngoài tài liệu (từ chối đúng nguyên văn) và 7 câu bẫy (thông tin một nửa, không suy rộng giữa SKU, dữ liệu bẩn).
 
 ## Chi phí vận hành ước tính mỗi tháng
 
-Giả định 5 nhân viên × 80 câu/ngày × 26 ngày ≈ 10.400 câu/tháng; mỗi câu ≈ 11 nghìn token vào + 0,7 nghìn token ra (trung bình 2 lượt gọi model). Giá niêm yết của Google ngày 09/12/2026:
+Đo thật: trung bình 8.000 token vào + 220 token ra mỗi câu hỏi. Với 5 nhân viên × 80 câu/ngày × 26 ngày ≈ 10.400 câu/tháng, theo giá niêm yết của Google ngày 10/12/2026:
 
-| Model | Giá vào / ra (USD mỗi 1 triệu token) | Ước tính mỗi tháng |
+| Model | Giá vào / ra (USD mỗi 1 triệu token) | Mỗi tháng |
 |---|---|---|
-| `gemini-3.8-flash` (mặc định) | 0,75 / 3,75 đến 31/12/2026; 1,50 / 7,50 từ 01/01/2027 | ≈ 115 USD, sau đó ≈ 225 USD |
-| `gemini-3.5-flash-lite` | 0,30 / 2,50 | ≈ 55 USD |
+| `gemini-3.5-flash-lite` (mặc định) | 0,30 / 2,50 | ≈ 31 USD |
+| `gemini-3.8-flash` (chưa đo đủ, ước tính) | 0,75 / 3,75; từ 01/01/2027 là 1,50 / 7,50 | ≈ 90 USD, sau đó ≈ 185 USD |
 
-Chạy thử và demo nằm trong gói miễn phí của Gemini. Hosting: Streamlit Community Cloud miễn phí, hoặc một VPS nhỏ khoảng 5–10 USD/tháng. Số token thật mỗi câu được `eval/run_eval.py` in ra để hiệu chỉnh lại ước tính.
+Demo chạy trong gói miễn phí. Hosting: Streamlit Community Cloud miễn phí hoặc VPS nhỏ 5–10 USD/tháng.
 
 ## Giới hạn còn tồn tại
 
-- File đơn chỉ có ngày đặt, không có giờ và không có trạng thái sản xuất, nên agent không tự xác nhận được việc huỷ đơn hay ngày giao — chỉ nêu điều kiện và nhắc nhân viên kiểm tra.
-- Lớp kiểm tra đầu ra dựa trên mẫu văn bản: bắt được số và mã lạ, chưa bắt được lỗi ngữ nghĩa (ví dụ giá đúng nhưng gán nhầm SKU, hay câu chữ mang ý hứa hẹn).
-- Đưa cả catalog vào prompt chỉ hợp với vài trăm SKU; lớn hơn cần chuyển sang truy hồi. Mỗi đơn trong file chỉ có một dòng sản phẩm.
-- Chưa có đăng nhập và phân quyền cho nhân viên dù dữ liệu đơn có email khách. Phụ thuộc dịch vụ Gemini; câu trả lời của model có thể khác nhau giữa các lần hỏi.
-- Đề ghi có 3 file đính kèm nhưng chỉ nhận được 2 file CSV; file chính sách được dựng lại từ nội dung đề.
+- File đơn không có giờ đặt và trạng thái sản xuất, nên agent không tự xác nhận được huỷ đơn hay ngày giao — chỉ nêu điều kiện và nhắc nhân viên kiểm tra.
+- Model bản lite trả lời không ổn định giữa các lần hỏi; phần bắt buộc (câu từ chối, mã POL, con số) đã được code bảo đảm, nhưng câu chữ gợi ý gửi khách vẫn cần nhân viên đọc lại. Gói miễn phí của `gemini-3.8-flash` chỉ có 20 lượt gọi/ngày nên chưa dùng làm mặc định.
+- Lớp soát đầu ra dựa trên mẫu văn bản: bắt được số và mã lạ, chưa bắt được lỗi ngữ nghĩa (giá đúng nhưng gán nhầm SKU).
+- Đưa cả catalog vào prompt chỉ hợp với vài trăm SKU. Chưa có đăng nhập, phân quyền dù dữ liệu có email khách.
+- Đề ghi 3 file đính kèm nhưng chỉ nhận được 2 file CSV; file chính sách được dựng lại từ nội dung đề.
 
 ---
 
-*Bạn mất khoảng bao lâu để làm bài này?* — _(ứng viên điền)_
+*Bạn mất khoảng bao lâu để làm bài này?* — Khoảng 2 giờ.
