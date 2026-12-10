@@ -68,7 +68,7 @@ def trang_hoi_tro_ly() -> None:
             if st.session_state.get("agent_key") != api_key:
                 st.session_state.agent = SalesAgent.tao(store, api_key=api_key)
                 st.session_state.agent_key = api_key
-            with st.spinner("Đang tra cứu…"):
+            with st.spinner("Đang suy nghĩ..."):
                 kq = st.session_state.agent.hoi(cau_hoi)
         except LLMError as e:
             st.error(str(e))
