@@ -50,6 +50,7 @@ class GeminiSession:
 
     MAX_LUOT = 8          # số lượt hỏi gần nhất được giữ trong ngữ cảnh
     SO_LAN_THU = 4        # thử lại khi quá tải / hết hạn mức tạm thời
+    CHO_TOI_DA_GIAY = 60  # phải chờ lâu hơn mức này thì coi là hết hạn mức ngày, không chờ nữa
 
     def __init__(self, system_prompt: str, tool_declarations: list[dict], *,
                  api_key: str | None = None, model: str | None = None,
@@ -128,7 +129,18 @@ class GeminiSession:
                 if ma == 404 and self._du_phong:           # model không còn/không có -> thử model dự phòng
                     self.model = self._du_phong.pop(0)
                     continue
-                if ma in (429, 500, 502, 503, 504) and lan < self.SO_LAN_THU - 1:
+                if ma == 429:
+                    cho = self._giay_can_cho(e)
+                    if cho is not None and cho > self.CHO_TOI_DA_GIAY:
+                        # Hết hạn mức theo NGÀY: chờ vô ích -> chuyển model dự phòng, hết thì báo ngay.
+                        if self._du_phong:
+                            self.model = self._du_phong.pop(0)
+                            continue
+                        raise LLMError(self._dien_giai_loi(e)) from e
+                    if lan < self.SO_LAN_THU - 1:          # hết hạn mức theo PHÚT: chờ đúng thời gian được báo
+                        time.sleep((cho or 2 ** lan * 3) + 1)
+                        continue
+                if ma in (500, 502, 503, 504) and lan < self.SO_LAN_THU - 1:
                     time.sleep(min(2 ** lan * 3, 30))
                     continue
                 raise LLMError(self._dien_giai_loi(e)) from e
@@ -161,12 +173,26 @@ class GeminiSession:
         return Reply(text="".join(text).strip(), tool_calls=calls, tokens_vao=vao, tokens_ra=ra, model=self.model)
 
     @staticmethod
-    def _dien_giai_loi(e) -> str:
+    def _giay_can_cho(e) -> float | None:
+        """Số giây Gemini bảo phải chờ (RetryInfo.retryDelay); None nếu lỗi không nói."""
+        try:
+            for d in (getattr(e, "details", None) or {}).get("error", {}).get("details", []):
+                if "retryDelay" in d:
+                    return float(str(d["retryDelay"]).rstrip("s"))
+        except (AttributeError, TypeError, ValueError):
+            pass
+        return None
+
+    @classmethod
+    def _dien_giai_loi(cls, e) -> str:
         ma = getattr(e, "code", None)
         chi_tiet = str(getattr(e, "message", "") or e)
         if ma in (400, 401, 403) and "API key" in chi_tiet or "API_KEY" in chi_tiet:
             return "GEMINI_API_KEY không hợp lệ hoặc chưa được cấp quyền. Kiểm tra lại key trong file .env."
         if ma == 429:
+            if (cls._giay_can_cho(e) or 0) > cls.CHO_TOI_DA_GIAY:
+                return ("Đã dùng hết hạn mức gọi Gemini trong ngày của key này (429). Đổi GEMINI_MODEL sang model "
+                        "khác, dùng key khác, hoặc bật thanh toán cho key để có hạn mức cao hơn.")
             return "Đã chạm hạn mức gọi Gemini (429). Chờ khoảng một phút rồi hỏi lại, hoặc dùng key có hạn mức cao hơn."
         if ma == 404:
             return f"Không tìm thấy model. Đặt GEMINI_MODEL trong .env thành một model đang được hỗ trợ. Chi tiết: {chi_tiet}"

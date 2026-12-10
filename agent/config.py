@@ -42,8 +42,10 @@ CHANNELS = {
 STATUSES = ("completed", "pending", "cancelled", "refunded")
 
 # --- Model
-DEFAULT_MODEL = "gemini-3.8-flash"
-DEFAULT_FALLBACK_MODELS = ("gemini-3.5-flash-lite",)
+# Mặc định dùng Flash-Lite: gói miễn phí của gemini-3.8-flash chỉ có 20 lượt gọi/ngày (đo ngày 10/12/2026),
+# không đủ cho một ca làm việc. Key trả phí có thể đặt GEMINI_MODEL=gemini-3.8-flash.
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_FALLBACK_MODELS = ("gemini-3.1-flash-lite", "gemini-3.8-flash")
 
 
 def gemini_api_key() -> str:

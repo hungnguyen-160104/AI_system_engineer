@@ -29,7 +29,24 @@ RE_KHOANG_NGAY = re.compile(
 RE_TU_CHOI_GAN_DUNG = re.compile(r"Tài liệu hiện tại không có thông tin về nội dung này[^.\n]*\.?", re.IGNORECASE)
 # Nội dung thuộc phạm vi chính sách -> phải có mã POL đi kèm.
 RE_CHU_DE_CHINH_SACH = re.compile(
-    r"đổi trả|hoàn tiền|(?:huỷ|hủy)\s*đơn|miễn (?:phí )?ship|phí ship|vận chuyển|WELCOME10|mã giảm giá|ngày làm việc",
+    r"đổi trả|hoàn tiền|(?:huỷ|hủy)\s*đơn|miễn (?:phí )?ship|vận chuyển|WELCOME10|mã giảm giá|ngày làm việc",
+    re.IGNORECASE)
+# Câu trả lời tự thừa nhận nguồn thiếu thông tin -> bắt buộc phải có câu từ chối chuẩn.
+RE_THUA_NHAN_THIEU = re.compile(
+    r"(?:tài liệu|catalog|chính sách|dữ liệu|file đơn hàng)[^.\n]{0,60}?(?:không|chưa) (?:có|ghi|nêu|đề cập|tìm thấy)"
+    r"|không tìm thấy|không có thông tin|không có trong (?:tài liệu|catalog|file)",
+    re.IGNORECASE)
+# Model đôi khi "trích dẫn" kiểu [CATALOG] hay [MS-002]; chỉ mã POL mới là trích dẫn hợp lệ.
+RE_NGOAC_THUA = re.compile(r"\s*\[(?:CATALOG|canh_bao|thong_tin|(?:MS|POD)-\d{3})\]", re.IGNORECASE)
+RE_TU_CHOI_NOI_DONG = re.compile(r"[ \t]*" + re.escape(config.REFUSAL) + r"(\.*)")
+RE_DONG_RONG = re.compile(r"\s*(?:>\s*)*[-*]\s*(?:⚠️)?\s*")       # gạch đầu dòng không còn nội dung
+MOC_GOI_Y = "**Gợi ý trả lời khách**"
+# Lời hứa hẹn thay công ty. Không bắt khi đứng sau "không/chưa" ("không cam kết ngày giao").
+RE_HUA_HEN = re.compile(
+    r"(?<!không )(?<!chưa )(?<!không thể )(?:cam kết|chắc chắn sẽ|đảm bảo sẽ)"
+    r"|\b(?:chúng tôi|chúng mình|chúng em|bên em|bên mình|em|mình|nhân viên|shop|công ty) sẽ "
+    r"(?:liên hệ|cập nhật|thông báo|phản hồi|gọi lại|báo lại|xử lý|hoàn tiền|giao|gửi lại)"
+    r"|\bwe(?:'ll| will)\b",
     re.IGNORECASE)
 
 
@@ -50,6 +67,50 @@ def chuan_hoa_tu_choi(text: str) -> str:
     """Thay ký hiệu (và mọi cách diễn đạt gần đúng) bằng ĐÚNG câu từ chối chuẩn."""
     text = (text or "").replace(config.REFUSAL_MARKER, config.REFUSAL)
     return RE_TU_CHOI_GAN_DUNG.sub(config.REFUSAL, text)
+
+
+def hoan_thien(text: str, thieu_du_lieu: bool = False) -> str:
+    """Chuẩn hoá câu trả lời của LLM bằng code, không phụ thuộc việc LLM có nghe lời hay không:
+    câu từ chối đúng nguyên văn; và hễ câu trả lời thừa nhận nguồn thiếu thông tin (hoặc công cụ
+    báo không tìm thấy — `thieu_du_lieu`) thì chắc chắn có câu từ chối chuẩn.
+    """
+    text = RE_NGOAC_THUA.sub("", chuan_hoa_tu_choi(text)).strip()
+    if not text or la_tu_choi_hoan_toan(text):
+        return text
+    text = bo_sung_ma_pol(text)
+    if not (config.REFUSAL in text or thieu_du_lieu or RE_THUA_NHAN_THIEU.search(text)):
+        return text
+
+    # Gỡ mọi chỗ câu từ chối bị chèn giữa câu (kể cả trong đoạn gửi khách), dọn dấu câu thừa,
+    # rồi đặt đúng MỘT dòng riêng ở cuối phần dành cho nhân viên.
+    text = RE_TU_CHOI_NOI_DONG.sub(lambda m: "." if m.group(1) else "", text)   # giữ dấu chấm của câu chứa nó
+    text = re.sub(r"[ \t]+(?:và|nên|vì vậy|do đó)?[ \t]*([.,;])", r"\1", text)   # liên từ bị bỏ lửng
+    text = re.sub(r"\.{2,}", ".", text)
+    text = "\n".join(d for d in text.split("\n") if not RE_DONG_RONG.fullmatch(d)).strip()
+
+    dong = f"- ⚠️ {config.REFUSAL}"
+    if MOC_GOI_Y in text:
+        truoc, sau = text.split(MOC_GOI_Y, 1)
+        return truoc.rstrip() + "\n" + dong + "\n\n" + MOC_GOI_Y + sau
+    return text + "\n" + dong
+
+
+# Dữ kiện chỉ có ở đúng một chính sách -> code tự gắn mã nếu LLM quên (đề yêu cầu LUÔN kèm mã POL).
+_NGAY = r"\s*ngày(?: làm việc)?"
+TRICH_DAN_BAT_BUOC = [
+    (re.compile(r"(?:2\s*[-–]\s*4|3\s*[-–]\s*5)" + _NGAY), "POL-PROD-01"),
+    (re.compile(r"7\s*[-–]\s*12" + _NGAY), "POL-SHIP-01"),
+    (re.compile(r"14\s*[-–]\s*21" + _NGAY), "POL-SHIP-02"),
+]
+
+
+def bo_sung_ma_pol(text: str) -> str:
+    """Trong phần dành cho nhân viên: nêu thời gian sản xuất/vận chuyển mà thiếu mã thì gắn mã vào."""
+    phan_nv, moc, phan_khach = text.partition(MOC_GOI_Y)
+    for mau, ma in TRICH_DAN_BAT_BUOC:
+        if ma not in phan_nv:
+            phan_nv = mau.sub(lambda m, ma=ma: f"{m.group(0)} [{ma}]", phan_nv, count=1)
+    return phan_nv + moc + phan_khach
 
 
 def la_tu_choi_hoan_toan(text: str) -> bool:
@@ -138,6 +199,12 @@ class Guardrails:
         if (not la_tu_choi_hoan_toan(tra_loi) and RE_CHU_DE_CHINH_SACH.search(tra_loi)
                 and not RE_POL.search(tra_loi)):
             vp.append(Violation("THIEU_MA_POL", "Có nội dung chính sách nhưng chưa trích mã [POL-...]."))
+
+        m = RE_HUA_HEN.search(tra_loi)
+        if m:
+            vp.append(Violation("HUA_HEN_THAY_CONG_TY",
+                                f"Có lời hứa hẹn thay công ty: “{m.group(0)}”. Chỉ nêu điều kiện theo chính sách "
+                                f"và việc cần kiểm tra, không hứa hành động hay kết quả."))
 
         # Bỏ trùng, giữ thứ tự.
         return list(dict.fromkeys(vp))

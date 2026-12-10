@@ -10,7 +10,7 @@ from typing import Protocol
 
 from . import config
 from .data import DataStore
-from .guardrails import (Guardrails, Violation, canh_bao_cho_nhan_vien, chuan_hoa_tu_choi,
+from .guardrails import (Guardrails, Violation, canh_bao_cho_nhan_vien, hoan_thien,
                          la_tu_choi_hoan_toan, phan_hoi_viet_lai, so_trong)
 from .llm import Reply, ToolCall
 from .prompts import build_system_prompt
@@ -101,7 +101,7 @@ class SalesAgent:
         for _ in range(self.MAX_BUOC_CONG_CU):
             self._cong_don(reply, kq)
             if not reply.tool_calls:
-                return chuan_hoa_tu_choi(reply.text)
+                return self._hoan_thien(reply.text, kq)
             ket_qua = []
             for tc in reply.tool_calls:
                 out = goi_cong_cu(self.store, tc.ten, tc.tham_so)
@@ -110,7 +110,12 @@ class SalesAgent:
                 ket_qua.append((tc, out))
             reply = self.session.gui_ket_qua_cong_cu(ket_qua)
         self._cong_don(reply, kq)
-        return chuan_hoa_tu_choi(reply.text) if not reply.tool_calls else ""
+        return self._hoan_thien(reply.text, kq) if not reply.tool_calls else ""
+
+    @staticmethod
+    def _hoan_thien(text: str, kq: KetQua) -> str:
+        khong_thay = any(c["ket_qua"].get("tim_thay") is False for c in kq.cong_cu)
+        return hoan_thien(text, thieu_du_lieu=khong_thay)
 
     @staticmethod
     def _cong_don(reply: Reply, kq: KetQua) -> None:
